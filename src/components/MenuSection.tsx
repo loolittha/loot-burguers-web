@@ -209,7 +209,7 @@ const MENU_ITEMS: MenuItem[] = [
 const CATEGORIES: Category[] = ['Hamburguesas', 'Combos', 'Adicionales']
 
 const CATEGORY_NOTES: Record<Category, React.ReactNode> = {
-  Hamburguesas: <>Las burgers van solas. Para sumar papas, elegí un <strong>combo</strong> o agregalas en <strong>Adicionales</strong>.</>,
+  Hamburguesas: <>Para sumar papas, elegí un <strong>combo</strong> o agregalas en <strong>Adicionales</strong>.</>,
   Combos: <>Todos los combos traen <strong>papas fritas</strong>.</>,
   Adicionales: <>Ahora sumamos <strong>bebidas</strong>.</>,
 }
