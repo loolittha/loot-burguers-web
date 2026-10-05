@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Nosotros from '@/components/Nosotros'
 import Ubicacion from '@/components/Ubicacion'
 import Carrito from '@/components/Carrito'
+import { FlowButton } from '@/components/ui/flow-button'
 
 //Checkered divider
 function CheckerStrip() {
@@ -57,28 +58,7 @@ function Hero() {
           </p>
 
           {/*Botón*/}
-          <a
-            href="#menu"
-            id="hero-cta-btn"
-            className="group inline-flex items-center gap-2 rounded-full border-2 border-[color:var(--brown)] bg-[var(--red)] px-7 py-3.5 text-sm font-extrabold tracking-widest text-white shadow-[4px_4px_0_var(--brown)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--brown)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-            style={{ fontFamily: 'var(--font-montserrat)' }}
-          >
-            PEDÍ TU BURGER
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="transition-transform duration-150 group-hover:translate-x-1.5"
-            >
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </a>
+          <FlowButton href="#menu" text="PEDÍ TU BURGER" />
         </div>
 
         <div className="relative w-full">
