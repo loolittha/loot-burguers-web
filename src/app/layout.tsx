@@ -1,8 +1,9 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Titan_One, Montserrat } from 'next/font/google'
 import './globals.css'
 import WhatsAppFloat from '@/components/WhatsAppFloat'
 import { CartProvider } from '@/context/CartContext' // <-- 1. Importamos el contexto
+
 
 // Fuentes
 const titanOne = Titan_One({
@@ -26,10 +27,11 @@ export const metadata: Metadata = {
   keywords: ['hamburguesas', 'smash burger', 'loot burgers', 'combos', 'delivery'],
 }
 
-export const viewport = {
-  width: 'device-width',
+export const viewport: Viewport = {
+  width: "device-width",
   initialScale: 1,
-  maximumScale: 5,
+  maximumScale: 1,
+  userScalable: false,
 }
 
 export default function RootLayout({
@@ -44,7 +46,10 @@ export default function RootLayout({
     >
       <body className="min-h-screen antialiased">
         <CartProvider>
-          {children}
+          <div className="relative w-full max-w-full overflow-x-clip">
+            {children}
+            <WhatsAppFloat />
+          </div>
           <WhatsAppFloat />
         </CartProvider>
       </body>

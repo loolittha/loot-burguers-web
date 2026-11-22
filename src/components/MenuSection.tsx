@@ -352,7 +352,7 @@ function MenuRow({ variants, index, getQuantity, onAdd, onRemove }: MenuRowProps
 
       <div className="relative h-32 w-32 shrink-0 self-start md:h-40 md:w-40">
         <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[var(--cream)]">
-          <Image key={item.id} src={item.image} alt={item.name} fill sizes="(max-width: 768px) 224px, 256px" quality={95} className="menu-card-img object-cover" />
+          <Image key={item.id} src={item.image} alt={item.name} fill sizes="(max-width: 768px) 128px, 160px" quality={75} className="menu-card-img object-cover" />
         </div>
 
         {item.badge && (
@@ -417,7 +417,7 @@ export default function MenuSection() {
   return (
     <section
       id="menu"
-      className="px-4 pr-6 pb-28 pt-8 md:px-10 md:pb-28 md:pt-14 lg:px-20"
+      className="px-4 pb-28 pt-8 md:px-10 md:pb-28 md:pt-14 lg:px-20"
       style={{ backgroundColor: 'var(--cream)' }}
       aria-labelledby="menu-heading"
     >
@@ -431,7 +431,7 @@ export default function MenuSection() {
         </h2>
 
         <div
-          className="sticky z-20 -mx-4 -mr-6 px-4 py-2 md:mx-0 md:mr-0 md:px-0"
+          className="sticky z-20 -mx-4 px-4 py-2 md:mx-0 md:mr-0 md:px-0"
           style={{ top: 'var(--header-h, 64px)', backgroundColor: 'var(--cream)' }}
         >
           <div

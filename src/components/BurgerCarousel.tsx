@@ -122,23 +122,19 @@ export default function BurgerCarousel() {
           className="relative w-full md:w-[55%] flex-none"
           style={{ minHeight: '280px', height: 'clamp(280px, 50vw, 520px)' }}
         >
-          {BURGERS.map((b, i) => (
-            <Image
-              key={b.id}
-              src={b.src}
-              alt={b.name}
-              fill
-              priority={i === 0}
-              sizes="(max-width: 768px) 100vw, 55vw"
-              quality={90}
-              className="object-cover"
-              style={{
-                opacity: i === current ? 1 : 0,
-                transition: `opacity ${ANIM_MS}ms ease`,
-                willChange: 'opacity',
-              }}
-            />
-          ))}
+
+          <Image
+            key={burger.id}
+            src={burger.src}
+            alt={burger.name}
+            fill
+            priority={current === 0}
+            sizes="(max-width: 768px) 100vw, 55vw"
+            className="object-cover transition-opacity duration-300"
+            style={{
+              opacity: fading ? 0 : 1,
+            }}
+          />
 
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/40 hidden md:block z-10 pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/50 md:hidden z-10 pointer-events-none" />
