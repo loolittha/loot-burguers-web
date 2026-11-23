@@ -70,7 +70,7 @@ export default function Carrito() {
             {/* MODAL LATERAL  */}
             {isCartOpen && (
                 <div className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end bg-black/40 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)}>
-                    <div className="w-full sm:w-[450px] h-[92%] sm:h-full bg-white shadow-2xl flex flex-col rounded-tl-3xl rounded-tr-3xl sm:rounded-none" onClick={(e) => e.stopPropagation()}>
+                    <div className="w-full sm:w-[450px] h-[94dvh] sm:h-full bg-white shadow-2xl flex flex-col rounded-tl-3xl rounded-tr-3xl sm:rounded-none overflow-hidden" onClick={(e) => e.stopPropagation()}>
                         <CartPanel
                             metodo={metodo}
                             setMetodo={setMetodo}
@@ -201,14 +201,14 @@ function CartPanel({
 
     return (
         <>
-            <div className="shrink-0 flex items-center justify-between p-6 border-b border-neutral-100">
-                <h2 className="text-3xl tracking-wide" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Tu pedido</h2>
+            <div className="shrink-0 flex items-center justify-between px-4 py-3 sm:p-6 border-b border-neutral-100">
+                <h2 className="text-2xl sm:text-3xl tracking-wide" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Tu pedido</h2>
                 <button onClick={() => setIsCartOpen(false)} className="w-8 h-8 flex items-center justify-center bg-neutral-100 rounded-full text-neutral-600 hover:bg-neutral-200">
                     ✕
                 </button>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-8" style={{ fontFamily: 'var(--font-montserrat)' }}>
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:p-6 space-y-5 sm:space-y-7" style={{ fontFamily: 'var(--font-montserrat)' }}>
 
                 {/* Lista de productos */}
                 <div className="space-y-4">
