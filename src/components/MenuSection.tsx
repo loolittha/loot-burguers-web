@@ -206,12 +206,11 @@ const MENU_ITEMS: MenuItem[] = [
   },
 ]
 
-const CATEGORIES: Category[] = ['Hamburguesas', 'Combos', 'Adicionales']
+const CATEGORIES: Category[] = ['Hamburguesas', 'Combos']
 
-const CATEGORY_NOTES: Record<Category, React.ReactNode> = {
+const CATEGORY_NOTES: Partial<Record<Category, React.ReactNode>> = {
   Hamburguesas: <>Para sumar papas, elegí un <strong>combo</strong> o agregalas en <strong>Adicionales</strong>.</>,
   Combos: <>Todos los combos traen <strong>papas fritas</strong>.</>,
-
 }
 
 function useMenuCart() {
@@ -467,12 +466,14 @@ export default function MenuSection() {
           </div>
         </div>
 
-        <p
-          className="mb-1 mt-2 text-center text-sm md:mb-4"
-          style={{ fontFamily: 'var(--font-montserrat)', color: 'var(--gray-text)' }}
-        >
-          {CATEGORY_NOTES[activeCategory]}
-        </p>
+        {CATEGORY_NOTES[activeCategory] && (
+          <p
+            className="mb-1 mt-2 text-center text-sm md:mb-4"
+            style={{ fontFamily: 'var(--font-montserrat)', color: 'var(--gray-text)' }}
+          >
+            {CATEGORY_NOTES[activeCategory]}
+          </p>
+        )}
 
         <div id="menu-panel" role="tabpanel" aria-labelledby={`tab-${activeCategory.toLowerCase()}`}>
           <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-6">

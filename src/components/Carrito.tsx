@@ -24,6 +24,37 @@ export default function Carrito() {
         if (count === 0) setIsCartOpen(false)
     }, [count, setIsCartOpen])
 
+    // Bloquear scroll del fondo mientras el carrito está abierto
+    useEffect(() => {
+        if (!isCartOpen) return
+
+        const html = document.documentElement
+        const body = document.body
+        const scrollbarWidth = window.innerWidth - html.clientWidth
+
+        const prevHtmlOverflow = html.style.overflow
+        const prevHtmlOverscroll = html.style.overscrollBehavior
+        const prevBodyOverflow = body.style.overflow
+        const prevBodyOverscroll = body.style.overscrollBehavior
+        const prevBodyPaddingRight = body.style.paddingRight
+
+        html.style.overflow = 'hidden'
+        html.style.overscrollBehavior = 'none'
+        body.style.overflow = 'hidden'
+        body.style.overscrollBehavior = 'none'
+        if (scrollbarWidth > 0) {
+            body.style.paddingRight = `${scrollbarWidth}px`
+        }
+
+        return () => {
+            html.style.overflow = prevHtmlOverflow
+            html.style.overscrollBehavior = prevHtmlOverscroll
+            body.style.overflow = prevBodyOverflow
+            body.style.overscrollBehavior = prevBodyOverscroll
+            body.style.paddingRight = prevBodyPaddingRight
+        }
+    }, [isCartOpen])
+
     if (count === 0) return null
 
     const totalFinal = metodo === 'retiro'
@@ -69,8 +100,19 @@ export default function Carrito() {
 
             {/* MODAL LATERAL  */}
             {isCartOpen && (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end bg-black/40 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)}>
-                    <div className="w-full sm:w-[450px] h-[94dvh] sm:h-full bg-white shadow-2xl flex flex-col rounded-tl-3xl rounded-tr-3xl sm:rounded-none overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                <div className="fixed inset-0 z-50 flex items-end sm:items-stretch justify-end overscroll-none">
+                    <div
+                        aria-hidden="true"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity touch-none"
+                        onClick={() => setIsCartOpen(false)}
+                    />
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="cart-modal-title"
+                        className="relative z-10 w-full sm:w-[450px] h-[94dvh] sm:h-full bg-white shadow-2xl flex flex-col rounded-tl-3xl rounded-tr-3xl sm:rounded-none overflow-hidden overscroll-contain"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <CartPanel
                             metodo={metodo}
                             setMetodo={setMetodo}
@@ -201,27 +243,46 @@ function CartPanel({
 
     return (
         <>
-            <div className="shrink-0 flex items-center justify-between px-4 py-3 sm:p-6 border-b border-neutral-100">
-                <h2 className="text-2xl sm:text-3xl tracking-wide" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Tu pedido</h2>
-                <button onClick={() => setIsCartOpen(false)} className="w-8 h-8 flex items-center justify-center bg-neutral-100 rounded-full text-neutral-600 hover:bg-neutral-200">
+            <div className="shrink-0 flex items-center justify-between px-4 py-2.5 sm:px-6 sm:py-4 border-b border-neutral-100 touch-none">
+                <h2 id="cart-modal-title" className="text-2xl sm:text-3xl tracking-wide" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Tu pedido</h2>
+                <button
+                    type="button"
+                    aria-label="Cerrar carrito"
+                    onClick={() => setIsCartOpen(false)}
+                    className="w-8 h-8 flex items-center justify-center bg-neutral-100 rounded-full text-neutral-600 hover:bg-neutral-200 cursor-pointer"
+                >
                     ✕
                 </button>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:p-6 space-y-5 sm:space-y-7" style={{ fontFamily: 'var(--font-montserrat)' }}>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 py-3 sm:p-5 space-y-4 sm:space-y-5" style={{ fontFamily: 'var(--font-montserrat)' }}>
 
                 {/* Lista de productos */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {items.map(item => (
-                        <div key={item.id} className="flex justify-between items-center pb-4 border-b border-neutral-100">
-                            <div>
-                                <p className="font-bold text-neutral-900 text-sm">{item.name}</p>
-                                <p className="text-neutral-500 text-sm mt-0.5">$ {item.price.toLocaleString('es-AR')}</p>
+                        <div key={item.id} className="flex justify-between items-center gap-3 pb-3 border-b border-neutral-100">
+                            <div className="min-w-0">
+                                <p className="font-bold text-neutral-900 text-sm leading-snug">{item.name}</p>
+                                <p className="text-neutral-500 text-xs sm:text-sm mt-0.5">$ {item.price.toLocaleString('es-AR')}</p>
                             </div>
-                            <div className="flex items-center gap-3 bg-neutral-50 px-2 py-1.5 rounded-full border border-neutral-200">
-                                <button onClick={() => updateQuantity(item.id, -1)} className="w-6 h-6 flex items-center justify-center font-bold text-[var(--red)]">-</button>
-                                <span className="font-bold text-sm text-neutral-800">{item.quantity}</span>
-                                <button onClick={() => updateQuantity(item.id, 1)} className="w-6 h-6 flex items-center justify-center font-bold text-[var(--red)]">+</button>
+                            <div className="shrink-0 flex items-center gap-1.5 bg-neutral-50 px-1.5 py-1 rounded-full border border-neutral-200">
+                                <button
+                                    type="button"
+                                    aria-label={`Quitar una unidad de ${item.name}`}
+                                    onClick={() => updateQuantity(item.id, -1)}
+                                    className="w-8 h-8 flex items-center justify-center rounded-full font-bold text-[var(--red)] hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
+                                >
+                                    -
+                                </button>
+                                <span className="min-w-5 text-center font-bold text-sm text-neutral-800">{item.quantity}</span>
+                                <button
+                                    type="button"
+                                    aria-label={`Agregar una unidad de ${item.name}`}
+                                    onClick={() => updateQuantity(item.id, 1)}
+                                    className="w-8 h-8 flex items-center justify-center rounded-full font-bold text-[var(--red)] hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
+                                >
+                                    +
+                                </button>
                             </div>
                         </div>
                     ))}
@@ -229,10 +290,10 @@ function CartPanel({
 
                 {/* Selector Envío/Retiro */}
                 <div>
-                    <p className="font-bold text-sm mb-3 text-neutral-900">¿Cómo lo recibís?</p>
+                    <p className="font-bold text-sm mb-2.5 text-neutral-900">¿Cómo lo recibís?</p>
                     <div className="grid grid-cols-2 gap-3">
-                        <button onClick={() => handleMetodo('envio')} className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all ${metodo === 'envio' ? 'border-[var(--red)] bg-red-50 text-[var(--red)]' : 'border-neutral-200 text-neutral-500'}`}>Envío</button>
-                        <button onClick={() => handleMetodo('retiro')} className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all ${metodo === 'retiro' ? 'border-[var(--red)] bg-red-50 text-[var(--red)]' : 'border-neutral-200 text-neutral-500'}`}>Retiro</button>
+                        <button type="button" onClick={() => handleMetodo('envio')} className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all cursor-pointer ${metodo === 'envio' ? 'border-[var(--red)] bg-red-50 text-[var(--red)]' : 'border-neutral-200 text-neutral-500'}`}>Envío</button>
+                        <button type="button" onClick={() => handleMetodo('retiro')} className={`py-2.5 rounded-xl border-2 font-bold text-sm transition-all cursor-pointer ${metodo === 'retiro' ? 'border-[var(--red)] bg-red-50 text-[var(--red)]' : 'border-neutral-200 text-neutral-500'}`}>Retiro</button>
                     </div>
                 </div>
 
@@ -328,35 +389,37 @@ function CartPanel({
             </div>
 
             {/* RESUMEN Y TOTAL */}
-            <div className="shrink-0 p-6 border-t border-neutral-200 bg-neutral-50 pb-8">
-                <div className="space-y-2 mb-5 text-sm font-medium" style={{ fontFamily: 'var(--font-montserrat)' }}>
+            <div
+                className="shrink-0 px-4 pt-3 border-t border-neutral-200 bg-neutral-50 sm:px-6 sm:pt-4 touch-none"
+                style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+            >
+                <div className="space-y-1 mb-2.5 text-xs sm:text-sm font-medium" style={{ fontFamily: 'var(--font-montserrat)' }}>
                     <div className="flex justify-between text-neutral-600">
                         <span>Subtotal</span>
                         <span>$ {total.toLocaleString('es-AR')}</span>
                     </div>
-                    {metodo === 'envio' && costoEnvio !== null && (
-                        <div className="flex justify-between text-neutral-600">
+                    {metodo === 'envio' && (
+                        <div className={`flex justify-between ${costoEnvio !== null ? 'text-neutral-600' : 'text-neutral-400 italic'}`}>
                             <span>Envío</span>
-                            <span>$ {costoEnvio.toLocaleString('es-AR')}</span>
+                            <span>
+                                {costoEnvio !== null
+                                    ? `$ ${costoEnvio.toLocaleString('es-AR')}`
+                                    : outOfRange
+                                        ? 'fuera de zona'
+                                        : 'seleccioná una dirección'}
+                            </span>
                         </div>
                     )}
-                    {metodo === 'envio' && costoEnvio === null && !outOfRange && (
-                        <div className="flex justify-between text-neutral-400 italic">
-                            <span>Envío</span>
-                            <span>seleccioná una dirección</span>
-                        </div>
-                    )}
-                    <div className="flex justify-between items-center pt-3 border-t border-neutral-200 mt-3">
-                        <span className="text-2xl" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Total</span>
-                        <span className="text-3xl" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>
-                            $ {(metodo === 'envio' && costoEnvio !== null ? total + costoEnvio : metodo === 'retiro' ? total : total).toLocaleString('es-AR')}
+                    <div className="flex justify-between items-baseline pt-1.5 border-t border-neutral-200 mt-1.5">
+                        <span className="text-lg sm:text-xl" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>Total</span>
+                        <span className="text-xl sm:text-2xl" style={{ fontFamily: 'var(--font-lilita)', color: 'var(--red)' }}>
+                            $ {totalFinal.toLocaleString('es-AR')}
                         </span>
                     </div>
                 </div>
 
-
                 {!canSubmit && (
-                    <p className="text-center text-xs text-neutral-400 font-medium mb-3" style={{ fontFamily: 'var(--font-montserrat)' }}>
+                    <p className="text-center text-[11px] text-neutral-400 font-medium mb-2 leading-tight" style={{ fontFamily: 'var(--font-montserrat)' }}>
                         {metodo === 'envio'
                             ? outOfRange
                                 ? 'Tu dirección está fuera del rango de entrega'
@@ -366,10 +429,11 @@ function CartPanel({
                 )}
 
                 <button
+                    type="button"
                     disabled={!canSubmit}
                     onClick={handleSubmit}
                     id="btn-enviar-pedido"
-                    className={`w-full py-4 rounded-full font-black text-sm text-white tracking-widest shadow-lg transition-all ${canSubmit
+                    className={`w-full py-3 rounded-full font-black text-xs sm:text-sm text-white tracking-widest shadow-md transition-all ${canSubmit
                         ? 'hover:scale-[1.02] cursor-pointer'
                         : 'opacity-40 cursor-not-allowed'
                         }`}
